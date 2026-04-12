@@ -194,4 +194,56 @@ function DashboardPage() {
                 ×
               </button>
             </div>
+            <form onSubmit={handleCreatePresentation} className={styles.form}>
+              <label className={styles.label}>
+                Name
+                <input
+                  className={styles.input}
+                  type="text"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  placeholder="Enter presentation name"
+                />
+              </label>
 
+              <label className={styles.label}>
+                Description
+                <textarea
+                  className={styles.textarea}
+                  value={description}
+                  onChange={(event) => setDescription(event.target.value)}
+                  placeholder="Enter presentation description"
+                />
+              </label>
+
+              <label className={styles.label}>
+                Thumbnail
+                <input
+                  className={styles.input}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleThumbnailUpload}
+                />
+              </label>
+
+              <div className={styles.modalActions}>
+                <button
+                  type="button"
+                  className={styles.secondaryButton}
+                  onClick={closeCreateModal}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className={styles.primaryButton}>
+                  Create
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default DashboardPage;
