@@ -691,4 +691,202 @@ function PresentationEditPage() {
             <button
               type="button"
               className={styles.secondaryButton}
- 
+              onClick={() => openAddElementModal("video")}
+            >
+              Video
+            </button>
+            <button
+              type="button"
+              className={styles.secondaryButton}
+              onClick={() => openAddElementModal("code")}
+            >
+              Code
+            </button>
+          </div>
+
+          <div className={styles.slideStage}>
+            {totalSlides > 1 && (
+              <>
+                <button
+                  type="button"
+                  className={`${styles.arrow} ${isFirstSlide ? styles.arrowDisabled : ""}`}
+                  onClick={() =>
+                    navigate(
+                      `/presentation/${presentationIdNumber}/slide/${currentSlideNumber - 1}`,
+                    )
+                  }
+                  disabled={isFirstSlide}
+                  aria-label="Previous slide"
+                >
+                  ←
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.arrow} ${styles.arrowRight} ${isLastSlide ? styles.arrowDisabled : ""}`}
+                  onClick={() =>
+                    navigate(
+                      `/presentation/${presentationIdNumber}/slide/${currentSlideNumber + 1}`,
+                    )
+                  }
+                  disabled={isLastSlide}
+                  aria-label="Next slide"
+                >
+                  →
+                </button>
+              </>
+            )}
+
+            <div className={styles.slide}>
+              <div className={styles.slideNumber}>Slide {currentSlideNumber}</div>
+
+              {(currentElements || [])
+                .slice()
+                .sort((a, b) => {
+                  const aIndex = (currentElements || []).findIndex((x) => x.id === a.id);
+                  const bIndex = (currentElements || []).findIndex((x) => x.id === b.id);
+                  return getElementLayer(a, aIndex) - getElementLayer(b, bIndex);
+                })
+                .map((el, index) => {
+                  const layer = getElementLayer(el, index);
+                  const style = {
+                    left: `${clampPercent(el.x)}%`,
+                    top: `${clampPercent(el.y)}%`,
+                    width: `${clampPercent(el.width)}%`,
+                    height: `${clampPercent(el.height)}%`,
+                    zIndex: layer,
+                  };
+
+                  if (el.type === "text") {
+                    return (
+                      <div
+                        key={el.id}
+                        className={styles.elementBox}
+                        style={style}
+                        onDoubleClick={() => openEditElementModal(el)}
+                        onContextMenu={(event) => {
+                          event.preventDefault();
+                          deleteElement(el.id);
+                        }}
+                      >
+                        <div
+                          className={styles.textElement}
+                          style={{
+                            fontSize: `${clampPositive(el.fontSize, 1)}em`,
+                            color: el.color || "#111111",
+                          }}
+                        >
+                          {el.text || ""}
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  if (el.type === "image") {
+                    return (
+                      <div
+                        key={el.id}
+                        className={styles.elementBox}
+                        style={style}
+                        onDoubleClick={() => openEditElementModal(el)}
+                        onContextMenu={(event) => {
+                          event.preventDefault();
+                          deleteElement(el.id);
+                        }}
+                      >
+                        <img
+                          className={styles.imageElement}
+                          src={el.src}
+                          alt={el.alt || "image"}
+                        />
+                      </div>
+                    );
+                  }
+
+                  if (el.type === "video") {
+                    const src = el.autoplay
+                      ? `${el.url}${String(el.url).includes("?") ? "&" : "?"}autoplay=1&mute=1`
+                      : el.url;
+                    const unlocked = videoUnlockId === el.id;
+                    return (
+                      <div
+                        key={el.id}
+                        className={styles.elementBox}
+                        style={style}
+                        onContextMenuCapture={(event) => {
+                          event.preventDefault();
+                          deleteElement(el.id);
+                        }}
+                      >
+                        <div className={styles.videoShell}>
+                          <iframe
+                            className={styles.videoElement}
+                            src={src}
+                            title="YouTube video"
+                            style={{
+                              pointerEvents: unlocked ? "auto" : "none",
+                            }}
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowFullScreen
+                          />
+                          {!unlocked && (
+                            <button
+                              type="button"
+                              className={styles.videoOverlay}
+                              onClick={() => handleVideoOverlayClick(el)}
+                              onDoubleClick={(event) =>
+                                handleVideoOverlayDoubleClick(el, event)
+                              }
+                            >
+                              <span className={styles.videoHint}>
+                                Click to use player · Double-click to edit
+                              </span>
+                            </button>
+                          )}
+                          {unlocked && (
+                            <button
+                              type="button"
+                              className={styles.videoLockButton}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                setVideoUnlockId(null);
+                              }}
+                            >
+                              Lock
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  if (el.type === "code") {
+                    return (
+                      <div
+                        key={el.id}
+                        className={styles.elementBox}
+                        style={style}
+                        onDoubleClick={() => openEditElementModal(el)}
+                        onContextMenu={(event) => {
+                          event.preventDefault();
+                          deleteElement(el.id);
+                        }}
+                      >
+                        <pre
+                          className={styles.codeElement}
+                          style={{
+                            fontSize: `${clampPositive(el.fontSize, 1)}em`,
+                          }}
+                        >
+                          <code dangerouslySetInnerHTML={renderHighlightedCode(el.code)} />
+                        </pre>
+                      </div>
+                    );
+                  }
+
+                  return null;
+                })}
+            </div>
+          </div>
+        </div>
+      )}
+
