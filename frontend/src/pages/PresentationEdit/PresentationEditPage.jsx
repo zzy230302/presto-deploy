@@ -175,3 +175,181 @@ function PresentationEditPage() {
     }, 280);
   };
 
+  const handleVideoOverlayDoubleClick = (el, event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (videoSingleClickTimerRef.current) {
+      clearTimeout(videoSingleClickTimerRef.current);
+      videoSingleClickTimerRef.current = null;
+    }
+    openEditElementModal(el);
+  };
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        setLoading(true);
+        const data = await getStore();
+        setStore({
+          presentations: data.store?.presentations || [],
+        });
+      } catch (error) {
+        showError(error.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    load();
+  }, [showError]);
+
+  useEffect(() => {
+    if (loading) {
+      return;
+    }
+
+    if (!presentation) {
+      showError("Presentation not found.");
+      navigate("/dashboard", { replace: true });
+      return;
+    }
+
+    if (totalSlides === 0) {
+      showError("Presentation has no slides. Please delete and recreate.");
+      navigate("/dashboard", { replace: true });
+      return;
+    }
+
+    if (currentSlideNumber > totalSlides) {
+      navigate(`/presentation/${presentationIdNumber}/slide/${totalSlides}`, {
+        replace: true,
+      });
+    }
+  }, [
+    currentSlideNumber,
+    loading,
+    navigate,
+    presentation,
+    presentationIdNumber,
+    showError,
+    totalSlides,
+  ]);
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === "ArrowLeft") {
+        if (!isFirstSlide) {
+          navigate(
+            `/presentation/${presentationIdNumber}/slide/${currentSlideNumber - 1}`,
+          );
+        }
+      }
+
+      if (event.key === "ArrowRight") {
+        if (!isLastSlide) {
+          navigate(
+            `/presentation/${presentationIdNumber}/slide/${currentSlideNumber + 1}`,
+          );
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [
+    currentSlideNumber,
+    isFirstSlide,
+    isLastSlide,
+    navigate,
+    presentationIdNumber,
+  ]);
+
+  const persistStore = async (nextStore) => {
+    try {
+      await updateStore(nextStore);
+      setStore(nextStore);
+      return true;
+    } catch (error) {
+      showError(error.message);
+      return false;
+    }
+  };
+
+  const handleBack = () => {
+    navigate("/dashboard");
+  };
+
+  const handleOpenEditMeta = () => {
+    if (!presentation) {
+      return;
+    }
+    setDraftTitle(presentation.name || "");
+    setDraftThumbnail(presentation.thumbnail || "");
+    setShowEditMetaModal(true);
+  };
+
+  const handleSaveMeta = async (event) => {
+    event.preventDefault();
+    if (!presentation) {
+      return;
+    }
+
+    const nextPresentations = (store.presentations || []).map((p) => {
+      if (Number(p.id) !== presentationIdNumber) {
+        return p;
+      }
+
+      return {
+        ...p,
+        name: draftTitle.trim() || p.name || "Untitled",
+        thumbnail: draftThumbnail || "",
+      };
+    });
+
+    const ok = await persistStore({ presentations: nextPresentations });
+    if (ok) {
+      setShowEditMetaModal(false);
+    }
+  };
+
+  const handleDeletePresentation = async () => {
+    const nextPresentations = (store.presentations || []).filter(
+      (p) => Number(p.id) !== presentationIdNumber,
+    );
+
+    const ok = await persistStore({ presentations: nextPresentations });
+    if (ok) {
+      navigate("/dashboard", { replace: true });
+    }
+  };
+
+  const handleCreateSlide = async () => {
+    if (!presentation) {
+      return;
+    }
+
+    const nextSlideId = Date.now();
+    const newSlide = {
+      id: nextSlideId,
+      background: { type: "solid", value: "#ffffff" },
+      elements: [],
+    };
+
+    const nextPresentations = (store.presentations || []).map((p) => {
+      if (Number(p.id) !== presentationIdNumber) {
+        return p;
+      }
+      return {
+        ...p,
+        slides: [...(p.slides || []), newSlide],
+      };
+    });
+
+    const ok = await persistStore({ presentations: nextPresentations });
+    if (ok) {
+      navigate(
+        `/presentation/${presentationIdNumber}/slide/${totalSlides + 1}`,
+      );
+    }
+  };
+
