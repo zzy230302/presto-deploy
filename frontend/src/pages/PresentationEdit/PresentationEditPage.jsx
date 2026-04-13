@@ -502,4 +502,193 @@ function PresentationEditPage() {
       };
     });
 
+    await persistStore({ presentations: nextPresentations });
+  };
 
+  const deleteElement = async (elementId) => {
+    if (!presentation || !currentSlide) {
+      return;
+    }
+
+    const nextPresentations = (store.presentations || []).map((p) => {
+      if (Number(p.id) !== presentationIdNumber) {
+        return p;
+      }
+
+      const nextSlides = (p.slides || []).map((slide, index) => {
+        if (index !== currentSlideIndex) {
+          return slide;
+        }
+
+        return {
+          ...slide,
+          elements: (slide.elements || []).filter((e) => e.id !== elementId),
+        };
+      });
+
+      return {
+        ...p,
+        slides: nextSlides,
+      };
+    });
+
+    await persistStore({ presentations: nextPresentations });
+  };
+
+  const handleSaveElement = async (event) => {
+    event.preventDefault();
+    if (!presentation || !currentSlide) {
+      return;
+    }
+
+    const insertLayerMax = (currentElements || []).length + 1;
+    const editLayerMax = Math.max(1, (currentElements || []).length);
+
+    const base = {
+      id: elementMode === "edit" ? editingElementId : Date.now(),
+      type: elementType,
+      x: clampPercent(elementX),
+      y: clampPercent(elementY),
+      width: clampPercent(elementWidth),
+      height: clampPercent(elementHeight),
+      layer:
+        elementMode === "edit"
+          ? clampLayer(elementLayer, 1, editLayerMax)
+          : insertLayerMax,
+    };
+
+    let nextElement = base;
+
+    if (elementType === "text") {
+      nextElement = {
+        ...base,
+        text: textContent,
+        fontSize: clampPositive(textFontSize, 1),
+        color: textColor || "#111111",
+      };
+    }
+
+    if (elementType === "image") {
+      if (!imageSrc.trim()) {
+        showError("Image URL/base64 is required.");
+        return;
+      }
+      nextElement = {
+        ...base,
+        src: imageSrc.trim(),
+        alt: imageAlt || "image",
+      };
+    }
+
+    if (elementType === "video") {
+      const normalized = normalizeYouTubeEmbedUrl(videoUrl);
+      if (!normalized) {
+        showError("YouTube embed URL is required.");
+        return;
+      }
+      nextElement = {
+        ...base,
+        url: normalized,
+        autoplay: Boolean(videoAutoplay),
+      };
+    }
+
+    if (elementType === "code") {
+      nextElement = {
+        ...base,
+        code: codeContent,
+        fontSize: clampPositive(codeFontSize, 1),
+      };
+    }
+
+    await upsertElement(nextElement);
+    setShowElementModal(false);
+  };
+
+  const renderHighlightedCode = (code) => {
+    const language = detectCodeLanguage(code);
+    const grammar =
+      language === "python"
+        ? Prism.languages.python
+        : language === "c"
+          ? Prism.languages.c
+          : Prism.languages.javascript;
+
+    const html = Prism.highlight(String(code || ""), grammar, language);
+    return { __html: html };
+  };
+
+  return (
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <button type="button" className={styles.back} onClick={handleBack}>
+          ← Dashboard
+        </button>
+
+        <div className={styles.headerMain}>
+          <div className={styles.titleBlock}>
+            <h1 className={styles.title}>{presentation?.name || "Untitled"}</h1>
+            <button
+              type="button"
+              className={styles.linkButton}
+              onClick={handleOpenEditMeta}
+            >
+              Edit title / thumbnail
+            </button>
+          </div>
+
+          <div className={styles.headerActions}>
+            <button
+              type="button"
+              className={styles.dangerButton}
+              onClick={() => setShowDeletePresentationConfirm(true)}
+            >
+              Delete Presentation
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {loading ? (
+        <p className={styles.statusText}>Loading...</p>
+      ) : !presentation ? (
+        <p className={styles.statusText}>Presentation not found.</p>
+      ) : (
+        <div className={styles.deck}>
+          <div className={styles.deckTopControls}>
+            <button
+              type="button"
+              className={styles.primaryButton}
+              onClick={handleCreateSlide}
+            >
+              New Slide
+            </button>
+            <button
+              type="button"
+              className={styles.secondaryButton}
+              onClick={handleDeleteSlide}
+            >
+              Delete Slide
+            </button>
+          </div>
+
+          <div className={styles.tools}>
+            <span className={styles.toolsLabel}>Add element:</span>
+            <button
+              type="button"
+              className={styles.secondaryButton}
+              onClick={() => openAddElementModal("text")}
+            >
+              Text
+            </button>
+            <button
+              type="button"
+              className={styles.secondaryButton}
+              onClick={() => openAddElementModal("image")}
+            >
+              Image
+            </button>
+            <button
+              type="button"
+              className={styles.secondaryButton}
+ 
