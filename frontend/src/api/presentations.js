@@ -9,6 +9,6 @@ export function getStore() {
 export function updateStore(store) {
   return apiRequest("/store", {
     method: "PUT",
-    body: store,
+    body: { store },
   });
 }
