@@ -1,6 +1,8 @@
 import { getToken } from "./storage";
+import backendConfig from "../../backend.config.json";
 
-const BACKEND_PORT = 5005;
+const BACKEND_PORT =
+  typeof backendConfig?.BACKEND_PORT === "number" ? backendConfig.BACKEND_PORT : 5005;
 const BASE_URL = `http://localhost:${BACKEND_PORT}`;
 
 export async function apiRequest(path, options = {}) {

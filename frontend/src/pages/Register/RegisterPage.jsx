@@ -13,9 +13,15 @@ function RegisterPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+
+    if (password !== confirmPassword) {
+      showError("Passwords do not match.");
+      return;
+    }
 
     try {
       const data = await registerRequest(email, password, name);
@@ -50,6 +56,13 @@ function RegisterPage() {
           placeholder="Password"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
+        />
+        <input
+          className={styles.input}
+          type="password"
+          placeholder="Confirm password"
+          value={confirmPassword}
+          onChange={(event) => setConfirmPassword(event.target.value)}
         />
         <button className={styles.submit} type="submit">
           Register
