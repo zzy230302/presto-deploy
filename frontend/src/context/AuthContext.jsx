@@ -1,3 +1,4 @@
+﻿/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useMemo, useState } from "react";
 import { clearToken, getToken, setToken } from "../utils/storage";
 
@@ -36,3 +37,4 @@ export function useAuth() {
   }
   return context;
 }
+

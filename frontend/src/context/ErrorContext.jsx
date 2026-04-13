@@ -1,3 +1,4 @@
+﻿/* eslint-disable react-refresh/only-export-components */
 import { createContext, useContext, useMemo, useState } from "react";
 
 const ErrorContext = createContext(null);
@@ -34,3 +35,4 @@ export function useError() {
   }
   return context;
 }
+
