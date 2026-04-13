@@ -181,3 +181,166 @@
   color: #f8fafc;
   text-align: center;
 }
+.videoOverlay:hover {
+  background: rgba(15, 23, 42, 0.5);
+}
+
+.videoHint {
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+.videoLockButton {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  z-index: 2;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+}
+
+.videoLockButton:hover {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.codeElement {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0.5rem;
+  overflow: auto;
+  white-space: pre;
+  font-family:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
+  background: #0b1020;
+  color: #e5e7eb;
+}
+
+/* Minimal Prism token styling (scoped) */
+:global(.token.comment),
+:global(.token.prolog),
+:global(.token.doctype),
+:global(.token.cdata) {
+  color: #94a3b8;
+}
+
+:global(.token.punctuation) {
+  color: #cbd5e1;
+}
+
+:global(.token.property),
+:global(.token.tag),
+:global(.token.boolean),
+:global(.token.number),
+:global(.token.constant),
+:global(.token.symbol),
+:global(.token.deleted) {
+  color: #fca5a5;
+}
+
+:global(.token.selector),
+:global(.token.attr-name),
+:global(.token.string),
+:global(.token.char),
+:global(.token.builtin),
+:global(.token.inserted) {
+  color: #86efac;
+}
+
+:global(.token.operator),
+:global(.token.entity),
+:global(.token.url),
+:global(.token.variable) {
+  color: #93c5fd;
+}
+
+:global(.token.atrule),
+:global(.token.attr-value),
+:global(.token.function),
+:global(.token.class-name) {
+  color: #fde68a;
+}
+
+:global(.token.keyword) {
+  color: #c4b5fd;
+}
+
+:global(.token.regex),
+:global(.token.important) {
+  color: #f9a8d4;
+}
+
+:global(.token.important),
+:global(.token.bold) {
+  font-weight: 700;
+}
+
+:global(.token.italic) {
+  font-style: italic;
+}
+
+.slideNumber {
+  position: absolute;
+  bottom: 0.5rem;
+  left: 0.5rem;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+.arrow {
+  position: absolute;
+  left: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  border: none;
+  background: #111827;
+  color: #fff;
+  cursor: pointer;
+  opacity: 0.95;
+}
+
+.arrowRight {
+  left: auto;
+  right: 0.5rem;
+}
+
+.arrowDisabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 1rem;
+}
+
+.modal {
+  background: #fff;
+  border-radius: 8px;
+  padding: 1.25rem 1.5rem;
+  max-width: 520px;
+  width: 100%;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
