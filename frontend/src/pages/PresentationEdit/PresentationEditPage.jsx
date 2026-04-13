@@ -1192,6 +1192,52 @@ function PresentationEditPage() {
                 </>
               )}
 
+              {elementType === "code" && (
+                <>
+                  <label className={styles.label}>
+                    Code
+                    <textarea
+                      className={styles.textarea}
+                      value={codeContent}
+                      onChange={(event) => setCodeContent(event.target.value)}
+                      rows={6}
+                    />
+                  </label>
 
+                  <label className={styles.label}>
+                    Font size (em)
+                    <input
+                      className={styles.input}
+                      type="number"
+                      step="0.1"
+                      value={codeFontSize}
+                      onChange={(event) => setCodeFontSize(event.target.value)}
+                    />
+                  </label>
+                  <p className={styles.helpText}>
+                    Language auto-detected (JavaScript / Python / C).
+                  </p>
+                </>
+              )}
 
+              <div className={styles.modalActions}>
+                <button
+                  type="button"
+                  className={styles.secondaryButton}
+                  onClick={() => setShowElementModal(false)}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className={styles.primaryButton}>
+                  Save
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
+export default PresentationEditPage;
