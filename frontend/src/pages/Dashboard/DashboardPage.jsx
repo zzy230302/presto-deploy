@@ -120,18 +120,16 @@ function DashboardPage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <div>
-          <h1 className={styles.title}>Dashboard</h1>
-          <p className={styles.subtitle}>Manage your presentations</p>
-        </div>
-
-        <div className={styles.actions}>
-          <button className={styles.primaryButton} onClick={openCreateModal}>
-            New Presentation
-          </button>
-          <button className={styles.secondaryButton} onClick={handleLogout}>
-            Logout
-          </button>
+        <div className={styles.headerBar}>
+          <div className={styles.brand}>Presto</div>
+          <div className={styles.actions}>
+            <button className={styles.primaryButton} onClick={openCreateModal}>
+              New Presentation
+            </button>
+            <button className={styles.secondaryButton} onClick={handleLogout}>
+              Logout
+            </button>
+          </div>
         </div>
       </header>
 
