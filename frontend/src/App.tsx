@@ -4,6 +4,7 @@ import LoginPage from "./pages/Login/LoginPage";
 import RegisterPage from "./pages/Register/RegisterPage";
 import DashboardPage from "./pages/Dashboard/DashboardPage";
 import PresentationEditPage from "./pages/PresentationEdit/PresentationEditPage";
+import PreviewPage from "./pages/Preview/PreviewPage";
 import ProtectedRoute from "./components/ProtectedRoute/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
 import { ErrorProvider } from "./context/ErrorContext";
@@ -34,6 +35,15 @@ function App() {
               element={
                 <ProtectedRoute>
                   <PresentationEditPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/preview/presentation/:presentationId/slide/:slideNumber"
+              element={
+                <ProtectedRoute>
+                  <PreviewPage />
                 </ProtectedRoute>
               }
             />
