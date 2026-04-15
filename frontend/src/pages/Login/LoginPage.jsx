@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { loginRequest } from "../../api/auth";
 import { useAuth } from "../../context/AuthContext";
 import { useError } from "../../context/ErrorContext";
+import styles from "./LoginPage.module.css";
 
 function LoginPage() {
   const navigate = useNavigate();
@@ -25,27 +26,35 @@ function LoginPage() {
   };
 
   return (
-    <div>
-      <h1>Login</h1>
-      <form onSubmit={handleSubmit}>
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
-        <button type="submit">Login</button>
-      </form>
+    <div className={styles.page}>
+      <div className={styles.container}>
+        <h1 className={styles.title}>Login</h1>
+        <p className={styles.subtitle}>Welcome back.</p>
 
-      <p>
-        No account? <Link to="/register">Register</Link>
-      </p>
+        <form className={styles.form} onSubmit={handleSubmit}>
+          <input
+            className={styles.input}
+            type="email"
+            placeholder="Email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+          />
+          <input
+            className={styles.input}
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
+          <button className={styles.submit} type="submit">
+            Login
+          </button>
+        </form>
+
+        <p className={styles.footer}>
+          No account? <Link to="/register">Register</Link>
+        </p>
+      </div>
     </div>
   );
 }
