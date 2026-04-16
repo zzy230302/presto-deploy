@@ -772,5 +772,29 @@ function PresentationEditPage() {
     setShowElementModal(false);
   };
 
+  const renderHighlightedCode = (code) => {
+    const language = detectCodeLanguage(code);
+    const grammar =
+      language === "python"
+        ? Prism.languages.python
+        : language === "c"
+          ? Prism.languages.c
+          : Prism.languages.javascript;
 
+    const html = Prism.highlight(String(code || ""), grammar, language);
+    return { __html: html };
+  };
+
+  return (
+    <div className={styles.page}>
+      <header className={styles.header}>
+        <button type="button" className={styles.back} onClick={handleBack}>
+          ← Dashboard
+        </button>
+
+        <div className={styles.headerMain}>
+          <div className={styles.titleBlock}>
+            <h1 className={styles.title}>{presentation?.name || "Untitled"}</h1>
+            <button
+              type="button"
 
