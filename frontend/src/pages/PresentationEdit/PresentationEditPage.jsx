@@ -1186,3 +1186,196 @@ function PresentationEditPage() {
               <button
                 type="button"
                 className={styles.closeButton}
+                onClick={() => setShowElementModal(false)}
+              >
+                ×
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveElement} className={styles.form}>
+              <div className={styles.grid2}>
+                <label className={styles.label}>
+                  Width (%)
+                  <input
+                    className={styles.input}
+                    type="number"
+                    min="0"
+                    max="100"
+                    value={elementWidth}
+                    onChange={(event) => setElementWidth(event.target.value)}
+                  />
+                </label>
+
+                <label className={styles.label}>
+                  Height (%)
+                  <input
+                    className={styles.input}
+                    type="number"
+                    min="0"
+                    max="100"
+                    value={elementHeight}
+                    onChange={(event) => setElementHeight(event.target.value)}
+                  />
+                </label>
+
+                <label className={styles.label}>
+                  X (%)
+                  <input
+                    className={styles.input}
+                    type="number"
+                    min="0"
+                    max="100"
+                    value={elementX}
+                    onChange={(event) => setElementX(event.target.value)}
+                  />
+                </label>
+
+                <label className={styles.label}>
+                  Y (%)
+                  <input
+                    className={styles.input}
+                    type="number"
+                    min="0"
+                    max="100"
+                    value={elementY}
+                    onChange={(event) => setElementY(event.target.value)}
+                  />
+                </label>
+
+                <label className={styles.label}>
+                  Layer
+                  <input
+                    className={styles.input}
+                    type="number"
+                    min="1"
+                    max={layerMax}
+                    value={elementLayer}
+                    onChange={(event) => setElementLayer(event.target.value)}
+                  />
+                </label>
+              </div>
+
+              <div className={styles.layerButtons}>
+                <button
+                  type="button"
+                  className={styles.secondaryButton}
+                  onClick={() => setElementLayer(1)}
+                  disabled={layerMax <= 1}
+                >
+                  To back
+                </button>
+                <button
+                  type="button"
+                  className={styles.secondaryButton}
+                  onClick={() =>
+                    setElementLayer((value) =>
+                      Math.max(1, clampLayer(value, 1, layerMax) - 1),
+                    )
+                  }
+                  disabled={layerMax <= 1}
+                >
+                  Back
+                </button>
+                <button
+                  type="button"
+                  className={styles.secondaryButton}
+                  onClick={() =>
+                    setElementLayer((value) =>
+                      Math.min(layerMax, clampLayer(value, 1, layerMax) + 1),
+                    )
+                  }
+                  disabled={layerMax <= 1}
+                >
+                  Front
+                </button>
+                <button
+                  type="button"
+                  className={styles.secondaryButton}
+                  onClick={() => setElementLayer(layerMax)}
+                  disabled={layerMax <= 1}
+                >
+                  To front
+                </button>
+              </div>
+
+              {elementType === "text" && (
+                <>
+                  <label className={styles.label}>
+                    Text
+                    <textarea
+                      className={styles.textarea}
+                      value={textContent}
+                      onChange={(event) => setTextContent(event.target.value)}
+                      rows={4}
+                    />
+                  </label>
+
+                  <div className={styles.grid2}>
+                    <label className={styles.label}>
+                      Font size (em)
+                      <input
+                        className={styles.input}
+                        type="number"
+                        step="0.1"
+                        value={textFontSize}
+                        onChange={(event) =>
+                          setTextFontSize(event.target.value)
+                        }
+                      />
+                    </label>
+                    <label className={styles.label}>
+                      Color (HEX)
+                      <input
+                        className={styles.input}
+                        type="text"
+                        value={textColor}
+                        onChange={(event) => setTextColor(event.target.value)}
+                        placeholder="#112233"
+                      />
+                    </label>
+                    <label className={styles.label}>
+                      Font
+                      <select
+                        className={styles.select}
+                        value={textFontFamily}
+                        onChange={(event) =>
+                          setTextFontFamily(event.target.value)
+                        }
+                      >
+                        <option value="sans">Sans</option>
+                        <option value="serif">Serif</option>
+                        <option value="mono">Mono</option>
+                      </select>
+                    </label>
+                  </div>
+                </>
+              )}
+
+              {elementType === "image" && (
+                <>
+                  <label className={styles.label}>
+                    URL or base64
+                    <input
+                      className={styles.input}
+                      type="text"
+                      value={imageSrc}
+                      onChange={(event) => setImageSrc(event.target.value)}
+                      placeholder="https://... or data:image/..."
+                    />
+                  </label>
+                  <label className={styles.label}>
+                    Alt
+                    <input
+                      className={styles.input}
+                      type="text"
+                      value={imageAlt}
+                      onChange={(event) => setImageAlt(event.target.value)}
+                      placeholder="Describe the image"
+                    />
+                  </label>
+                </>
+              )}
+
+              {elementType === "video" && (
+                <>
+
