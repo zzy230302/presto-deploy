@@ -989,3 +989,200 @@ function PresentationEditPage() {
                   if (el.type === "image") {
                     return (
                       <div
+                        key={el.id}
+                        className={styles.elementBox}
+                        style={style}
+                        onDoubleClick={() => openEditElementModal(el)}
+                        onContextMenu={(event) => {
+                          event.preventDefault();
+                          deleteElement(el.id);
+                        }}
+                      >
+                        <img
+                          className={styles.imageElement}
+                          src={el.src}
+                          alt={el.alt || "image"}
+                        />
+                      </div>
+                    );
+                  }
+
+                  if (el.type === "video") {
+                    const src = el.autoplay
+                      ? `${el.url}${String(el.url).includes("?") ? "&" : "?"}autoplay=1&mute=1`
+                      : el.url;
+                    const unlocked = videoUnlockId === el.id;
+                    return (
+                      <div
+                        key={el.id}
+                        className={styles.elementBox}
+                        style={style}
+                        onContextMenuCapture={(event) => {
+                          event.preventDefault();
+                          deleteElement(el.id);
+                        }}
+                      >
+                        <div className={styles.videoShell}>
+                          <iframe
+                            className={styles.videoElement}
+                            src={src}
+                            title="YouTube video"
+                            style={{
+                              pointerEvents: unlocked ? "auto" : "none",
+                            }}
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowFullScreen
+                          />
+                          {!unlocked && (
+                            <button
+                              type="button"
+                              className={styles.videoOverlay}
+                              onClick={() => handleVideoOverlayClick(el)}
+                              onDoubleClick={(event) =>
+                                handleVideoOverlayDoubleClick(el, event)
+                              }
+                            >
+                              <span className={styles.videoHint}>
+                                Click to use player · Double-click to edit
+                              </span>
+                            </button>
+                          )}
+                          {unlocked && (
+                            <button
+                              type="button"
+                              className={styles.videoLockButton}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                setVideoUnlockId(null);
+                              }}
+                            >
+                              Lock
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  if (el.type === "code") {
+                    return (
+                      <div
+                        key={el.id}
+                        className={styles.elementBox}
+                        style={style}
+                        onDoubleClick={() => openEditElementModal(el)}
+                        onContextMenu={(event) => {
+                          event.preventDefault();
+                          deleteElement(el.id);
+                        }}
+                      >
+                        <pre
+                          className={styles.codeElement}
+                          style={{
+                            fontSize: `${clampPositive(el.fontSize, 1)}em`,
+                          }}
+                        >
+                          <code
+                            dangerouslySetInnerHTML={renderHighlightedCode(
+                              el.code,
+                            )}
+                          />
+                        </pre>
+                      </div>
+                    );
+                  }
+
+                  return null;
+                })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <ConfirmModal
+        open={showDeletePresentationConfirm}
+        title="Delete presentation"
+        message="Are you sure?"
+        confirmText="Yes"
+        cancelText="No"
+        danger
+        onCancel={() => setShowDeletePresentationConfirm(false)}
+        onConfirm={handleDeletePresentation}
+      />
+
+      {showEditMetaModal && (
+        <div
+          className={styles.modalOverlay}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              setShowEditMetaModal(false);
+            }
+          }}
+        >
+          <div className={styles.modal} role="dialog" aria-modal="true">
+            <div className={styles.modalHeader}>
+              <h2>Edit presentation</h2>
+              <button
+                type="button"
+                className={styles.closeButton}
+                onClick={() => setShowEditMetaModal(false)}
+              >
+                ×
+              </button>
+            </div>
+            <form onSubmit={handleSaveMeta} className={styles.form}>
+              <label className={styles.label}>
+                Title
+                <input
+                  className={styles.input}
+                  type="text"
+                  value={draftTitle}
+                  onChange={(event) => setDraftTitle(event.target.value)}
+                />
+              </label>
+
+              <label className={styles.label}>
+                Thumbnail (URL or base64)
+                <input
+                  className={styles.input}
+                  type="text"
+                  value={draftThumbnail}
+                  onChange={(event) => setDraftThumbnail(event.target.value)}
+                  placeholder="https://... or data:image/..."
+                />
+              </label>
+
+              <div className={styles.modalActions}>
+                <button
+                  type="button"
+                  className={styles.secondaryButton}
+                  onClick={() => setShowEditMetaModal(false)}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className={styles.primaryButton}>
+                  Save
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {showElementModal && (
+        <div
+          className={styles.modalOverlay}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              setShowElementModal(false);
+            }
+          }}
+        >
+          <div className={styles.modal} role="dialog" aria-modal="true">
+            <div className={styles.modalHeader}>
+              <h2>
+                {elementMode === "edit" ? "Edit" : "Add"} {elementType}
+              </h2>
+              <button
+                type="button"
+                className={styles.closeButton}
