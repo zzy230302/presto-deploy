@@ -104,7 +104,11 @@ function normalizeBackground(bg) {
     };
   }
   if (bg.mode === "image") {
-    return { useDefault: Boolean(bg.useDefault), mode: "image", src: bg.src || "" };
+    return {
+      useDefault: Boolean(bg.useDefault),
+      mode: "image",
+      src: bg.src || "",
+    };
   }
 
   return { useDefault: true, mode: "solid", value: "#ffffff" };
@@ -397,4 +401,195 @@ function PresentationEditPage() {
     }
   };
 
- 
+  const handleDeletePresentation = async () => {
+    const nextPresentations = (store.presentations || []).filter(
+      (p) => Number(p.id) !== presentationIdNumber,
+    );
+
+    const ok = await persistStore({ presentations: nextPresentations });
+    if (ok) {
+      navigate("/dashboard", { replace: true });
+    }
+  };
+
+  const handleCreateSlide = async () => {
+    if (!presentation) {
+      return;
+    }
+
+    const nextSlideId = Date.now();
+    const newSlide = {
+      id: nextSlideId,
+      background: { type: "solid", value: "#ffffff" },
+      elements: [],
+    };
+
+    const nextPresentations = (store.presentations || []).map((p) => {
+      if (Number(p.id) !== presentationIdNumber) {
+        return p;
+      }
+      return {
+        ...p,
+        slides: [...(p.slides || []), newSlide],
+      };
+    });
+
+    const ok = await persistStore({ presentations: nextPresentations });
+    if (ok) {
+      navigate(
+        `/presentation/${presentationIdNumber}/slide/${totalSlides + 1}`,
+      );
+    }
+  };
+
+  const handleDeleteSlide = async () => {
+    if (!presentation) {
+      return;
+    }
+
+    if (totalSlides <= 1) {
+      showError(
+        "Cannot delete the only slide. Please delete the presentation.",
+      );
+      return;
+    }
+
+    const nextPresentations = (store.presentations || []).map((p) => {
+      if (Number(p.id) !== presentationIdNumber) {
+        return p;
+      }
+      const nextSlides = (p.slides || []).filter(
+        (_, index) => index !== currentSlideIndex,
+      );
+      return {
+        ...p,
+        slides: nextSlides,
+      };
+    });
+
+    const ok = await persistStore({ presentations: nextPresentations });
+    if (ok) {
+      const nextSlideNumber = Math.max(1, currentSlideNumber - 1);
+      navigate(
+        `/presentation/${presentationIdNumber}/slide/${nextSlideNumber}`,
+        { replace: true },
+      );
+    }
+  };
+
+  const openBackgroundEditor = (scope) => {
+    if (!presentation) {
+      return;
+    }
+
+    const bg =
+      scope === "default"
+        ? normalizeBackground(presentation.defaultBackground)
+        : normalizeBackground(currentSlide?.background);
+
+    setBgScope(scope);
+    setBgMode(bg.mode);
+    setBgSolid(bg.value || "#ffffff");
+    setBgFrom(bg.from || "#ffffff");
+    setBgTo(bg.to || "#000000");
+    setBgDirection(bg.direction || "to bottom");
+    setBgImageSrc(bg.src || "");
+    setShowBackgroundModal(true);
+  };
+
+  const saveBackground = async (event) => {
+    event.preventDefault();
+    if (!presentation) {
+      return;
+    }
+
+    let nextBg;
+    if (bgMode === "default") {
+      nextBg = { useDefault: true, mode: "solid", value: "#ffffff" };
+    } else if (bgMode === "gradient") {
+      nextBg = {
+        useDefault: false,
+        mode: "gradient",
+        from: bgFrom,
+        to: bgTo,
+        direction: bgDirection,
+      };
+    } else if (bgMode === "image") {
+      nextBg = { useDefault: false, mode: "image", src: bgImageSrc };
+    } else {
+      nextBg = { useDefault: false, mode: "solid", value: bgSolid };
+    }
+
+    const nextPresentations = (store.presentations || []).map((p) => {
+      if (Number(p.id) !== presentationIdNumber) {
+        return p;
+      }
+
+      if (bgScope === "default") {
+        return { ...p, defaultBackground: nextBg };
+      }
+
+      const nextSlides = (p.slides || []).map((s, idx) => {
+        if (idx !== currentSlideIndex) {
+          return s;
+        }
+        return { ...s, background: nextBg };
+      });
+
+      return { ...p, slides: nextSlides };
+    });
+
+    const ok = await persistStore({ presentations: nextPresentations });
+    if (ok) {
+      setShowBackgroundModal(false);
+    }
+  };
+
+  const openPreview = () => {
+    const url = `/preview/presentation/${presentationIdNumber}/slide/${currentSlideNumber}`;
+    window.open(url, "_blank", "noopener,noreferrer");
+  };
+
+  const resetElementDraft = () => {
+    setEditingElementId(null);
+    setElementX(0);
+    setElementY(0);
+    setElementWidth(30);
+    setElementHeight(20);
+    setElementLayer(1);
+
+    setTextContent("");
+    setTextFontSize(1);
+    setTextColor("#111111");
+    setTextFontFamily("sans");
+
+    setImageSrc("");
+    setImageAlt("");
+
+    setVideoUrl("");
+    setVideoAutoplay(false);
+
+    setCodeContent("");
+    setCodeFontSize(1);
+  };
+
+  const openAddElementModal = (type) => {
+    resetElementDraft();
+    setElementMode("add");
+    setElementType(type);
+    setElementLayer((currentElements?.length || 0) + 1);
+    setShowElementModal(true);
+  };
+
+  const openEditElementModal = (element) => {
+    resetElementDraft();
+    setElementMode("edit");
+    setElementType(element.type);
+    setEditingElementId(element.id);
+    setElementX(element.x ?? 0);
+    setElementY(element.y ?? 0);
+    setElementWidth(element.width ?? 30);
+    setElementHeight(element.height ?? 20);
+    const idx = (currentElements || []).findIndex((e) => e.id === element.id);
+    setElementLayer(getElementLayer(element, Math.max(idx, 0)));
+
