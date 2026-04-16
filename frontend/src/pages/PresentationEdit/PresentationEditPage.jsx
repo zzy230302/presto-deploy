@@ -1378,4 +1378,132 @@ function PresentationEditPage() {
 
               {elementType === "video" && (
                 <>
+                  <label className={styles.label}>
+                    YouTube embed URL
+                    <input
+                      className={styles.input}
+                      type="text"
+                      value={videoUrl}
+                      onChange={(event) => setVideoUrl(event.target.value)}
+                      placeholder="https://www.youtube.com/embed/..."
+                    />
+                  </label>
+                  <label className={styles.checkboxRow}>
+                    <input
+                      type="checkbox"
+                      checked={videoAutoplay}
+                      onChange={(event) =>
+                        setVideoAutoplay(event.target.checked)
+                      }
+                    />
+                    Autoplay
+                  </label>
+                </>
+              )}
 
+              {elementType === "code" && (
+                <>
+                  <label className={styles.label}>
+                    Code
+                    <textarea
+                      className={styles.textarea}
+                      value={codeContent}
+                      onChange={(event) => setCodeContent(event.target.value)}
+                      rows={6}
+                    />
+                  </label>
+
+                  <label className={styles.label}>
+                    Font size (em)
+                    <input
+                      className={styles.input}
+                      type="number"
+                      step="0.1"
+                      value={codeFontSize}
+                      onChange={(event) => setCodeFontSize(event.target.value)}
+                    />
+                  </label>
+                  <p className={styles.helpText}>
+                    Language auto-detected (JavaScript / Python / C).
+                  </p>
+                </>
+              )}
+
+              <div className={styles.modalActions}>
+                <button
+                  type="button"
+                  className={styles.secondaryButton}
+                  onClick={() => setShowElementModal(false)}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className={styles.primaryButton}>
+                  Save
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {showBackgroundModal && (
+        <div
+          className={styles.modalOverlay}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              setShowBackgroundModal(false);
+            }
+          }}
+        >
+          <div className={styles.modal} role="dialog" aria-modal="true">
+            <div className={styles.modalHeader}>
+              <h2>Background</h2>
+              <button
+                type="button"
+                className={styles.closeButton}
+                onClick={() => setShowBackgroundModal(false)}
+              >
+                ×
+              </button>
+            </div>
+
+            <form onSubmit={saveBackground} className={styles.form}>
+              <div className={styles.grid2}>
+                <label className={styles.label}>
+                  Scope
+                  <select
+                    className={styles.select}
+                    value={bgScope}
+                    onChange={(event) => setBgScope(event.target.value)}
+                  >
+                    <option value="slide">Current slide</option>
+                    <option value="default">Default (all slides)</option>
+                  </select>
+                </label>
+
+                <label className={styles.label}>
+                  Type
+                  <select
+                    className={styles.select}
+                    value={bgMode}
+                    onChange={(event) => setBgMode(event.target.value)}
+                  >
+                    {bgScope === "slide" && (
+                      <option value="default">Default</option>
+                    )}
+                    <option value="solid">Solid</option>
+                    <option value="gradient">Gradient</option>
+                    <option value="image">Image</option>
+                  </select>
+                </label>
+              </div>
+
+              {bgScope === "slide" && (
+                <label className={styles.checkboxRow}>
+                  <input
+                    type="checkbox"
+                    checked={bgMode === "default"}
+                    onChange={(event) => {
+                      if (event.target.checked) {
+                        setBgMode("default");
+                      } else {
