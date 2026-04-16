@@ -1,0 +1,78 @@
+.page {
+  width: 100vw;
+  height: 100vh;
+  background: #0b1020;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.status {
+  color: #e5e7eb;
+  font-weight: 600;
+}
+
+.stage {
+  width: min(100vw, 1400px);
+  height: min(100vh, 900px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 1.25rem 3.75rem;
+}
+
+.deck {
+  width: min(1100px, 86vw);
+  height: auto;
+  aspect-ratio: 16 / 9;
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ffffff;
+  max-height: 78vh;
+}
+
+.slideNumber {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  background: rgba(0, 0, 0, 0.65);
+  color: #fff;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+.arrow {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  cursor: pointer;
+  font-size: 1.1rem;
+  z-index: 20;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(6px);
+}
+
+.arrowRight {
+  left: auto;
+  right: 1rem;
+}
+
+.arrowDisabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
