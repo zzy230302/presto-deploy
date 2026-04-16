@@ -593,3 +593,184 @@ function PresentationEditPage() {
     const idx = (currentElements || []).findIndex((e) => e.id === element.id);
     setElementLayer(getElementLayer(element, Math.max(idx, 0)));
 
+    if (element.type === "text") {
+      setTextContent(element.text ?? "");
+      setTextFontSize(element.fontSize ?? 1);
+      setTextColor(element.color ?? "#111111");
+      setTextFontFamily(element.fontFamily ?? "sans");
+    }
+
+    if (element.type === "image") {
+      setImageSrc(element.src ?? "");
+      setImageAlt(element.alt ?? "");
+    }
+
+    if (element.type === "video") {
+      setVideoUrl(element.url ?? "");
+      setVideoAutoplay(Boolean(element.autoplay));
+    }
+
+    if (element.type === "code") {
+      setCodeContent(element.code ?? "");
+      setCodeFontSize(element.fontSize ?? 1);
+    }
+
+    setShowElementModal(true);
+  };
+
+  const upsertElement = async (nextElement) => {
+    if (!presentation || !currentSlide) {
+      return;
+    }
+
+    const nextPresentations = (store.presentations || []).map((p) => {
+      if (Number(p.id) !== presentationIdNumber) {
+        return p;
+      }
+
+      const nextSlides = (p.slides || []).map((slide, index) => {
+        if (index !== currentSlideIndex) {
+          return slide;
+        }
+
+        const existing = slide.elements || [];
+        const ordered = existing
+          .slice()
+          .map((e, idx) => ({ ...e, layer: getElementLayer(e, idx) }))
+          .sort((a, b) => (Number(a.layer) || 0) - (Number(b.layer) || 0));
+
+        const existingIndex = ordered.findIndex((e) => e.id === nextElement.id);
+        const without = ordered.filter((e) => e.id !== nextElement.id);
+
+        // If adding, default to top (end). If editing, respect requested layer.
+        const targetIndex =
+          existingIndex >= 0
+            ? clampLayer(nextElement.layer, 1, without.length + 1) - 1
+            : without.length;
+
+        const inserted = without.toSpliced(targetIndex, 0, nextElement);
+
+        // Re-number layers to avoid collisions and keep deterministic ordering.
+        const nextElements = inserted.map((e, idx) => ({
+          ...e,
+          layer: idx + 1,
+        }));
+
+        return {
+          ...slide,
+          elements: nextElements,
+        };
+      });
+
+      return {
+        ...p,
+        slides: nextSlides,
+      };
+    });
+
+    await persistStore({ presentations: nextPresentations });
+  };
+
+  const deleteElement = async (elementId) => {
+    if (!presentation || !currentSlide) {
+      return;
+    }
+
+    const nextPresentations = (store.presentations || []).map((p) => {
+      if (Number(p.id) !== presentationIdNumber) {
+        return p;
+      }
+
+      const nextSlides = (p.slides || []).map((slide, index) => {
+        if (index !== currentSlideIndex) {
+          return slide;
+        }
+
+        return {
+          ...slide,
+          elements: (slide.elements || []).filter((e) => e.id !== elementId),
+        };
+      });
+
+      return {
+        ...p,
+        slides: nextSlides,
+      };
+    });
+
+    await persistStore({ presentations: nextPresentations });
+  };
+
+  const handleSaveElement = async (event) => {
+    event.preventDefault();
+    if (!presentation || !currentSlide) {
+      return;
+    }
+
+    const insertLayerMax = (currentElements || []).length + 1;
+    const editLayerMax = Math.max(1, (currentElements || []).length);
+
+    const base = {
+      id: elementMode === "edit" ? editingElementId : Date.now(),
+      type: elementType,
+      x: clampPercent(elementX),
+      y: clampPercent(elementY),
+      width: clampPercent(elementWidth),
+      height: clampPercent(elementHeight),
+      layer:
+        elementMode === "edit"
+          ? clampLayer(elementLayer, 1, editLayerMax)
+          : insertLayerMax,
+    };
+
+    let nextElement = base;
+
+    if (elementType === "text") {
+      nextElement = {
+        ...base,
+        text: textContent,
+        fontSize: clampPositive(textFontSize, 1),
+        color: textColor || "#111111",
+        fontFamily: textFontFamily || "sans",
+      };
+    }
+
+    if (elementType === "image") {
+      if (!imageSrc.trim()) {
+        showError("Image URL/base64 is required.");
+        return;
+      }
+      nextElement = {
+        ...base,
+        src: imageSrc.trim(),
+        alt: imageAlt || "image",
+      };
+    }
+
+    if (elementType === "video") {
+      const normalized = normalizeYouTubeEmbedUrl(videoUrl);
+      if (!normalized) {
+        showError("YouTube embed URL is required.");
+        return;
+      }
+      nextElement = {
+        ...base,
+        url: normalized,
+        autoplay: Boolean(videoAutoplay),
+      };
+    }
+
+    if (elementType === "code") {
+      nextElement = {
+        ...base,
+        code: codeContent,
+        fontSize: clampPositive(codeFontSize, 1),
+      };
+    }
+
+    await upsertElement(nextElement);
+    setShowElementModal(false);
+  };
+
+
+
