@@ -797,4 +797,200 @@ function PresentationEditPage() {
             <h1 className={styles.title}>{presentation?.name || "Untitled"}</h1>
             <button
               type="button"
+              className={styles.linkButton}
+              onClick={handleOpenEditMeta}
+            >
+              Edit title / thumbnail
+            </button>
+          </div>
 
+          <div className={styles.headerActions}>
+            <button
+              type="button"
+              className={styles.dangerButton}
+              onClick={() => setShowDeletePresentationConfirm(true)}
+            >
+              Delete Presentation
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {loading ? (
+        <p className={styles.statusText}>Loading...</p>
+      ) : !presentation ? (
+        <p className={styles.statusText}>Presentation not found.</p>
+      ) : (
+        <div className={styles.deck}>
+          <div className={styles.deckTopControls}>
+            <button
+              type="button"
+              className={styles.primaryButton}
+              onClick={handleCreateSlide}
+            >
+              New Slide
+            </button>
+            <button
+              type="button"
+              className={styles.secondaryButton}
+              onClick={handleDeleteSlide}
+            >
+              Delete Slide
+            </button>
+            <button
+              type="button"
+              className={styles.secondaryButton}
+              onClick={() => setShowSlidePanel(true)}
+            >
+              Slides
+            </button>
+            <button
+              type="button"
+              className={styles.secondaryButton}
+              onClick={() => openBackgroundEditor("slide")}
+            >
+              Background
+            </button>
+            <button
+              type="button"
+              className={styles.secondaryButton}
+              onClick={openPreview}
+            >
+              Preview
+            </button>
+          </div>
+
+          <div className={styles.tools}>
+            <span className={styles.toolsLabel}>Add element:</span>
+            <button
+              type="button"
+              className={styles.secondaryButton}
+              onClick={() => openAddElementModal("text")}
+            >
+              Text
+            </button>
+            <button
+              type="button"
+              className={styles.secondaryButton}
+              onClick={() => openAddElementModal("image")}
+            >
+              Image
+            </button>
+            <button
+              type="button"
+              className={styles.secondaryButton}
+              onClick={() => openAddElementModal("video")}
+            >
+              Video
+            </button>
+            <button
+              type="button"
+              className={styles.secondaryButton}
+              onClick={() => openAddElementModal("code")}
+            >
+              Code
+            </button>
+          </div>
+
+          <div className={styles.slideStage}>
+            {totalSlides > 1 && (
+              <>
+                <button
+                  type="button"
+                  className={`${styles.arrow} ${isFirstSlide ? styles.arrowDisabled : ""}`}
+                  onClick={() =>
+                    navigate(
+                      `/presentation/${presentationIdNumber}/slide/${currentSlideNumber - 1}`,
+                    )
+                  }
+                  disabled={isFirstSlide}
+                  aria-label="Previous slide"
+                >
+                  ←
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.arrow} ${styles.arrowRight} ${isLastSlide ? styles.arrowDisabled : ""}`}
+                  onClick={() =>
+                    navigate(
+                      `/presentation/${presentationIdNumber}/slide/${currentSlideNumber + 1}`,
+                    )
+                  }
+                  disabled={isLastSlide}
+                  aria-label="Next slide"
+                >
+                  →
+                </button>
+              </>
+            )}
+
+            <div
+              className={styles.slide}
+              style={getSlideBackgroundStyle(presentation, currentSlide)}
+            >
+              <div className={styles.slideNumber}>
+                Slide {currentSlideNumber}
+              </div>
+
+              {(currentElements || [])
+                .slice()
+                .sort((a, b) => {
+                  const aIndex = (currentElements || []).findIndex(
+                    (x) => x.id === a.id,
+                  );
+                  const bIndex = (currentElements || []).findIndex(
+                    (x) => x.id === b.id,
+                  );
+                  return (
+                    getElementLayer(a, aIndex) - getElementLayer(b, bIndex)
+                  );
+                })
+                .map((el, index) => {
+                  const layer = getElementLayer(el, index);
+                  const style = {
+                    left: `${clampPercent(el.x)}%`,
+                    top: `${clampPercent(el.y)}%`,
+                    width: `${clampPercent(el.width)}%`,
+                    height: `${clampPercent(el.height)}%`,
+                    zIndex: layer,
+                  };
+
+                  if (el.type === "text") {
+                    return (
+                      <div
+                        key={el.id}
+                        className={`${styles.elementBox} ${styles.textBox}`}
+                        style={style}
+                        onDoubleClick={() => openEditElementModal(el)}
+                        onContextMenu={(event) => {
+                          event.preventDefault();
+                          deleteElement(el.id);
+                        }}
+                      >
+                        <div
+                          className={styles.textElement}
+                          style={{
+                            fontSize: `${clampPositive(el.fontSize, 1)}em`,
+                            color: el.color || "#111111",
+                            fontFamily:
+                              el.fontFamily === "serif"
+                                ? "Georgia, 'Times New Roman', Times, serif"
+                                : el.fontFamily === "mono"
+                                  ? "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace"
+                                  : "system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif",
+                          }}
+                        >
+                          {el.text || ""}
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  if (el.type === "image") {
+                    return (
+                      <div
+                        key={el.id}
+                        className={styles.elementBox}
+                        style={style}
+                        onDoubleClick={() => openEditElementModal(el)}
+                        onContextMenu={(event) => {
