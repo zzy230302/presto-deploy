@@ -989,8 +989,3 @@ function PresentationEditPage() {
                   if (el.type === "image") {
                     return (
                       <div
-                        key={el.id}
-                        className={styles.elementBox}
-                        style={style}
-                        onDoubleClick={() => openEditElementModal(el)}
-                        onContextMenu={(event) => {
