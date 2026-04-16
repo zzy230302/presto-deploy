@@ -203,3 +203,198 @@ function PresentationEditPage() {
   const isFirstSlide = currentSlideNumber <= 1;
   const isLastSlide = totalSlides > 0 && currentSlideNumber >= totalSlides;
   const currentSlideIndex = Math.min(
+    Math.max(currentSlideNumber - 1, 0),
+    Math.max(totalSlides - 1, 0),
+  );
+
+  const currentSlide = slides[currentSlideIndex];
+  const currentElements = currentSlide?.elements || [];
+
+  const layerMax = useMemo(() => {
+    const n = currentElements.length;
+    if (elementMode === "add") {
+      return Math.max(1, n + 1);
+    }
+    return Math.max(1, n);
+  }, [elementMode, currentElements.length]);
+
+  useEffect(() => {
+    setVideoUnlockId(null);
+  }, [currentSlideIndex]);
+
+  useEffect(() => {
+    if (videoUnlockId == null) {
+      return;
+    }
+    const timer = setTimeout(() => setVideoUnlockId(null), 30000);
+    return () => clearTimeout(timer);
+  }, [videoUnlockId]);
+
+  useEffect(() => {
+    return () => {
+      if (videoSingleClickTimerRef.current) {
+        clearTimeout(videoSingleClickTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleVideoOverlayClick = (el) => {
+    if (videoSingleClickTimerRef.current) {
+      clearTimeout(videoSingleClickTimerRef.current);
+    }
+    videoSingleClickTimerRef.current = setTimeout(() => {
+      videoSingleClickTimerRef.current = null;
+      setVideoUnlockId(el.id);
+    }, 280);
+  };
+
+  const handleVideoOverlayDoubleClick = (el, event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (videoSingleClickTimerRef.current) {
+      clearTimeout(videoSingleClickTimerRef.current);
+      videoSingleClickTimerRef.current = null;
+    }
+    openEditElementModal(el);
+  };
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        setLoading(true);
+        const data = await getStore();
+        const presentations = (data.store?.presentations || []).map((p) => {
+          const defaultBackground = p.defaultBackground
+            ? normalizeBackground(p.defaultBackground)
+            : undefined;
+          const slides = (p.slides || []).map((s) => {
+            const bg = normalizeBackground(s.background);
+            return {
+              ...s,
+              background: bg,
+            };
+          });
+          return { ...p, defaultBackground, slides };
+        });
+
+        setStore({ presentations });
+      } catch (error) {
+        showError(error.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    load();
+  }, [showError]);
+
+  useEffect(() => {
+    if (loading) {
+      return;
+    }
+
+    if (!presentation) {
+      showError("Presentation not found.");
+      navigate("/dashboard", { replace: true });
+      return;
+    }
+
+    if (totalSlides === 0) {
+      showError("Presentation has no slides. Please delete and recreate.");
+      navigate("/dashboard", { replace: true });
+      return;
+    }
+
+    if (currentSlideNumber > totalSlides) {
+      navigate(`/presentation/${presentationIdNumber}/slide/${totalSlides}`, {
+        replace: true,
+      });
+    }
+  }, [
+    currentSlideNumber,
+    loading,
+    navigate,
+    presentation,
+    presentationIdNumber,
+    showError,
+    totalSlides,
+  ]);
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === "ArrowLeft") {
+        if (!isFirstSlide) {
+          navigate(
+            `/presentation/${presentationIdNumber}/slide/${currentSlideNumber - 1}`,
+          );
+        }
+      }
+
+      if (event.key === "ArrowRight") {
+        if (!isLastSlide) {
+          navigate(
+            `/presentation/${presentationIdNumber}/slide/${currentSlideNumber + 1}`,
+          );
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [
+    currentSlideNumber,
+    isFirstSlide,
+    isLastSlide,
+    navigate,
+    presentationIdNumber,
+  ]);
+
+  const persistStore = async (nextStore) => {
+    try {
+      await updateStore(nextStore);
+      setStore(nextStore);
+      return true;
+    } catch (error) {
+      showError(error.message);
+      return false;
+    }
+  };
+
+  const handleBack = () => {
+    navigate("/dashboard");
+  };
+
+  const handleOpenEditMeta = () => {
+    if (!presentation) {
+      return;
+    }
+    setDraftTitle(presentation.name || "");
+    setDraftThumbnail(presentation.thumbnail || "");
+    setShowEditMetaModal(true);
+  };
+
+  const handleSaveMeta = async (event) => {
+    event.preventDefault();
+    if (!presentation) {
+      return;
+    }
+
+    const nextPresentations = (store.presentations || []).map((p) => {
+      if (Number(p.id) !== presentationIdNumber) {
+        return p;
+      }
+
+      return {
+        ...p,
+        name: draftTitle.trim() || p.name || "Untitled",
+        thumbnail: draftThumbnail || "",
+      };
+    });
+
+    const ok = await persistStore({ presentations: nextPresentations });
+    if (ok) {
+      setShowEditMetaModal(false);
+    }
+  };
+
+ 
