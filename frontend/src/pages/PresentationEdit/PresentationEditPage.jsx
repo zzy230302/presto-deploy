@@ -1507,3 +1507,147 @@ function PresentationEditPage() {
                       if (event.target.checked) {
                         setBgMode("default");
                       } else {
+                        setBgMode("solid");
+                      }
+                    }}
+                  />
+                  Use default background for this slide
+                </label>
+              )}
+
+              {bgMode === "solid" && (
+                <label className={styles.label}>
+                  Color
+                  <input
+                    className={styles.input}
+                    type="text"
+                    value={bgSolid}
+                    onChange={(event) => setBgSolid(event.target.value)}
+                    placeholder="#ffffff"
+                  />
+                </label>
+              )}
+
+              {bgMode === "gradient" && (
+                <>
+                  <div className={styles.grid2}>
+                    <label className={styles.label}>
+                      From
+                      <input
+                        className={styles.input}
+                        type="text"
+                        value={bgFrom}
+                        onChange={(event) => setBgFrom(event.target.value)}
+                        placeholder="#ffffff"
+                      />
+                    </label>
+                    <label className={styles.label}>
+                      To
+                      <input
+                        className={styles.input}
+                        type="text"
+                        value={bgTo}
+                        onChange={(event) => setBgTo(event.target.value)}
+                        placeholder="#000000"
+                      />
+                    </label>
+                  </div>
+                  <label className={styles.label}>
+                    Direction
+                    <select
+                      className={styles.select}
+                      value={bgDirection}
+                      onChange={(event) => setBgDirection(event.target.value)}
+                    >
+                      <option value="to bottom">Top → Bottom</option>
+                      <option value="to right">Left → Right</option>
+                      <option value="to bottom right">
+                        TopLeft → BottomRight
+                      </option>
+                      <option value="to bottom left">
+                        TopRight → BottomLeft
+                      </option>
+                    </select>
+                  </label>
+                </>
+              )}
+
+              {bgMode === "image" && (
+                <label className={styles.label}>
+                  Image URL / base64
+                  <input
+                    className={styles.input}
+                    type="text"
+                    value={bgImageSrc}
+                    onChange={(event) => setBgImageSrc(event.target.value)}
+                    placeholder="https://... or data:image/..."
+                  />
+                </label>
+              )}
+
+              <div className={styles.modalActions}>
+                <button
+                  type="button"
+                  className={styles.secondaryButton}
+                  onClick={() => setShowBackgroundModal(false)}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className={styles.primaryButton}>
+                  Save
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {showSlidePanel && (
+        <div
+          className={styles.panelOverlay}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              setShowSlidePanel(false);
+            }
+          }}
+        >
+          <div className={styles.panel}>
+            <div className={styles.panelHeader}>
+              <h2 className={styles.panelTitle}>Slides</h2>
+              <button
+                type="button"
+                className={styles.closeButton}
+                onClick={() => setShowSlidePanel(false)}
+              >
+                ×
+              </button>
+            </div>
+            <div className={styles.panelGrid}>
+              {(slides || []).map((_, idx) => {
+                const n = idx + 1;
+                const active = n === currentSlideNumber;
+                return (
+                  <button
+                    key={n}
+                    type="button"
+                    className={`${styles.slideChip} ${active ? styles.slideChipActive : ""}`}
+                    onClick={() => {
+                      setShowSlidePanel(false);
+                      navigate(
+                        `/presentation/${presentationIdNumber}/slide/${n}`,
+                      );
+                    }}
+                  >
+                    Slide {n}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default PresentationEditPage;
